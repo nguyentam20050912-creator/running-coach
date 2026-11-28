@@ -635,11 +635,16 @@ with st.sidebar:
 # 5. HERO BANNER & ĐIỀU HƯỚNG TỰ ĐỘNG
 # ==========================================
 goal_now = curr_project["profile"].get("goal", "")
-days_left = cc.days_to_race(curr_project["profile"])
-phase_text = cc.PHASE_LABEL.get(cc.training_phase(days_left, goal=goal_now), "Duy trì")
+today = cc.today_vn()
+plans = curr_project.get("plans", [])
+days_left = cc.days_to_race(curr_project["profile"], today)
+total_prep_now = cc.project_total_prep_days(curr_project["profile"], plans, today)
+phase_text = cc.PHASE_LABEL.get(
+    cc.training_phase(days_left, goal=goal_now, total_prep_days=total_prep_now),
+    "Duy trì",
+)
 shoe_stats_now = cc.compute_shoe_stats(curr_project)
 worn_shoes = [x for x in shoe_stats_now if x["pct"] >= 85]
-today = cc.today_vn()
 plans = curr_project.get("plans", [])
 stats_by_id = {p["id"]: cc.plan_stats(p) for p in plans}
 target_pace_now = cc.resolve_target_pace(curr_project["profile"])
